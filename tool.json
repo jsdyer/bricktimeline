@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "bricktimeline",
+  "title": "Brick Timeline",
+  "description": "Compare LEGO set sizes by year and theme. Explore selected builds or open your own Rebrickable CSV files in this tab.",
+  "category": "media",
+  "tags": [
+    "LEGO",
+    "Rebrickable",
+    "building sets",
+    "collections",
+    "pieces",
+    "themes",
+    "history",
+    "CSV",
+    "toy catalogue"
+  ],
+  "icon": "brick-wall",
+  "url": "/bricktimeline/",
+  "source": "https://github.com/jsdyer/bricktimeline",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "Explore a small example or load your own sets and optional themes files locally."
   }
 }

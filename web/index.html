@@ -1,40 +1,127 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="blueprint">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#102e60">
+  <title>Compare LEGO Set Sizes by Year and Theme · CoolCode</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<a class="skip" href="#main">Skip to the timeline</a>
+<header>
+  <a href="https://coolcode.ca/">← CoolCode.ca</a>
+  <nav aria-label="Jump to"><a href="#records">Set list</a><a href="#method">Sources</a></nav>
+</header>
+<main id="main">
+  <div class="mast">
+    <div>
+      <h1>{{TITLE}}</h1>
+      <p class="intro">{{DESCRIPTION}}</p>
+      {{COMMITMENTS}}
+    </div>
+    <svg class="stack" viewBox="0 0 240 132" aria-hidden="true">
+      <defs>
+        <g id="slab" stroke="#0b2146" stroke-width="2.3" stroke-linejoin="round">
+          <path fill="currentColor" d="M0 32 88 4l52 17v22L52 71 0 54z"/>
+          <path fill="#051635" fill-opacity=".28" d="M0 32 52 49l88-28v22L52 71 0 54z"/>
+          <path fill="none" d="M0 32 52 49l88-28M52 49v22"/>
+          <g id="stud"><path fill="currentColor" d="M17 26v6a10 3.8 0 1 0 20 0v-6z"/><ellipse cx="27" cy="26" rx="10" ry="4" fill="currentColor"/><ellipse cx="27" cy="26" rx="10" ry="4" fill="#fff" fill-opacity=".32"/></g>
+          <use href="#stud" x="22" y="-7"/><use href="#stud" x="44" y="-14"/><use href="#stud" x="66" y="-21"/>
+          <use href="#stud" x="20" y="7"/><use href="#stud" x="42"/><use href="#stud" x="64" y="-7"/><use href="#stud" x="86" y="-14"/>
+        </g>
+      </defs>
+      <use href="#slab" x="51" y="59" color="#ff7864"/><use href="#slab" x="8" y="36" color="#4be3cc"/><use href="#slab" x="74" y="3" color="#ffcf40"/>
+    </svg>
+  </div>
+  <div class="fileline">
+    <div><strong id="origin">Selected builds · LEGO building instructions</strong><p id="fileNote"></p></div>
+    <button id="restore" hidden>Restore examples</button>
+    <button id="open" class="gold" aria-controls="loader" aria-expanded="false">Open CSV files ↓</button>
+  </div>
+  <form id="loader" hidden>
+    <h2>Explore the full catalogue</h2>
+    <p>Save <a href="https://cdn.rebrickable.com/media/downloads/sets.csv.gz" rel="noreferrer">sets.csv.gz</a> and optionally <a href="https://cdn.rebrickable.com/media/downloads/themes.csv.gz" rel="noreferrer">themes.csv.gz</a> for theme names. These links go directly to Rebrickable. See the <a href="https://rebrickable.com/downloads/" rel="noreferrer" target="_blank">download page</a> for details.</p>
+    <p>Choose both files together, compressed or unzipped. Your files stay in this tab. No upload or storage. Use files up to 16 MiB each when uncompressed.</p>
+    <label for="files">CSV or CSV.gz files</label>
+    <input type="file" id="files" required multiple accept=".csv,.gz">
+    <button class="gold" id="load">Build timeline</button>
+    <p id="problem" role="alert"></p>
+  </form>
+  <noscript>Enable JavaScript for the chart and file reader. Compare <a href="https://www.lego.com/en-ca/service/buildinginstructions/10182">Café Corner</a> (2,058 pieces, 2007) with <a href="https://www.lego.com/en-ca/service/buildinginstructions/10255">Assembly Square</a> (4,002 pieces, 2017).</noscript>
+  <section id="workspace" aria-labelledby="timelineHeading">
+    <div class="controls">
+      <label>Theme<select id="theme"></select></label>
+      <label>Find a set<input type="search" id="query" placeholder="Name, number or theme" maxlength="140" autocomplete="off"></label>
+      <label>Show per year<select id="metric">
+        <option value="median">Median pieces</option>
+        <option value="largest">Largest piece count</option>
+        <option value="count">Number of entries</option>
+      </select></label>
+      <button id="reset">Reset</button>
+    </div>
+    <label id="futureLine" hidden><input id="future" type="checkbox"><span id="futureText"></span></label>
+    <div class="chartHead">
+      <h2 id="timelineHeading">Pieces by year</h2>
+      <span id="summary" role="status"></span>
+    </div>
+    <div id="empty" hidden>No entries match these filters. Try another search or reset the filters. <button id="clearTheme" hidden>Search all themes</button></div>
+    <div id="results">
+      <div id="chart" role="group" aria-label="Choose a year for B" aria-describedby="tip"></div>
+      <p id="tip">Choose a column for B. Scroll for more years. Gaps mean no matching value.</p>
+      <div class="comparison">
+        <div class="year a">
+          <label><em>A</em> <select id="first" aria-label="First year"></select></label>
+          <strong id="firstValue"></strong><span id="firstCount"></span><a id="firstTop" href="#records"></a>
+        </div>
+        <div class="year b">
+          <label><em>B</em> <select id="second" aria-label="Second year"></select></label>
+          <strong id="secondValue"></strong><span id="secondCount"></span><a id="secondTop" href="#records"></a>
+        </div>
+        <div class="change" aria-live="polite"><span>Change from A to B</span><strong id="difference"></strong><span id="relative"></span><button id="inspect">Inspect both years ↓</button></div>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+      <details id="themes">
+        <summary>Compare these years across themes</summary>
+        <p id="themesNote"></p>
+        <div class="themeTable" tabindex="0" role="region" aria-label="Top-level theme comparison">
+          <table aria-labelledby="themesNote">
+            <thead><tr><th scope="col">Theme</th><th scope="col" id="yearA"></th><th scope="col" id="yearB"></th></tr></thead>
+            <tbody id="themesBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="records" aria-labelledby="listTitle">
+    <div class="subhead">
+      <h2 id="listTitle" tabindex="-1">Set list</h2>
+      <label>Rows<select id="scope"></select></label>
+      <label>Sort by<select id="sort">
+        <option value="year">Year</option><option value="size">Most pieces</option><option value="name">Name</option>
+      </select></label>
+    </div>
+    <p id="recordNote"></p>
+    <table aria-labelledby="listTitle">
+      <thead><tr><th scope="col">Year</th><th scope="col">Set &amp; number</th><th scope="col">Theme</th><th scope="col">Pieces</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="pagination"><button id="prev">← Prev</button><span id="page" role="status"></span><button id="next">Next →</button></div>
+  </section>
+  <aside id="method">
+    <h2>What counts as a set?</h2>
+    <p>Each entry counts once by its set number, including variants. The starter selection uses years and piece counts from <a href="https://www.lego.com/en-ca/service/buildinginstructions">LEGO building instructions</a>. Follow the links in the set list to check each one. The groupings are our own. The selection illustrates these builds only.</p>
+    <p>Local files use the <a href="https://rebrickable.com/downloads/">Rebrickable format</a>. Find <code>set_num</code>, <code>year</code>, <code>theme_id</code> and <code>num_parts</code> in your sets file. Parent themes include subthemes from the optional themes file. Listings can include books, gear and bundles. An asterisk marks future years, which may be provisional. A missing year means no matching rows in this selection.</p>
+    <p>For size comparisons, we leave out zero piece counts and take the middle value, averaging the middle two when needed. Entry counts include zeros. Percentage change divides the difference by A. More pieces alone won’t tell you how big or difficult the build is.</p>
+    <p>Building your own inventory? Record the sets you own and their purchase costs in <a href="https://coolcode.ca/collectorcatalogue/">Collector Catalogue</a>.</p>
+    <p>Independent fan project. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this site. No affiliation with Rebrickable.</p>
+  </aside>
+  <!-- common-use-links -->
+</main>
+<footer>By Jeffrey Dyer <a href="{{SOURCE_URL}}">Source &amp; instructions</a> {{ISSUE_LINK}}</footer>
 </body>
 </html>
